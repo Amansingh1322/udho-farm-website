@@ -1,17 +1,38 @@
-import { Header } from "@/components/header"
-import { HeroSection } from "@/components/hero-section"
-import { WhyChooseSection } from "@/components/why-choose-section"
-import { CallToActionSection } from "@/components/call-to-action-section" // New import
-import { NewsletterSection } from "@/components/newsletter-section" // New import
+import type { Metadata } from "next"
 
-export default function Home() {
+import { AboutIntro } from "@/components/home/about-intro"
+import { Hero } from "@/components/home/hero"
+import { InfrastructurePreview } from "@/components/home/infrastructure-preview"
+import { OfferingsShowcase } from "@/components/home/offerings-showcase"
+import { PartnershipBand } from "@/components/home/partnership-band"
+import { Strengths } from "@/components/home/strengths"
+import { SustainabilityPreview } from "@/components/home/sustainability-preview"
+import { ProcessTimeline } from "@/components/sections/process-timeline"
+import { StatsBand } from "@/components/sections/stats-band"
+import { site } from "@/config/site"
+import { createMetadata } from "@/lib/seo"
+
+export const metadata: Metadata = {
+  ...createMetadata({
+    title: "Contract Broiler Farming in Una, Himachal Pradesh",
+    description: site.description,
+    path: "/",
+  }),
+  title: { absolute: `${site.name}: Contract Broiler Farming in Una, Himachal Pradesh` },
+}
+
+export default function HomePage() {
   return (
-    <div className="min-h-screen">
-      <Header />
-      <HeroSection />
-      <WhyChooseSection />
-      <CallToActionSection /> {/* New section */}
-      <NewsletterSection /> {/* New section */}
-    </div>
+    <>
+      <Hero />
+      <AboutIntro />
+      <StatsBand />
+      <OfferingsShowcase />
+      <Strengths />
+      <ProcessTimeline />
+      <InfrastructurePreview />
+      <SustainabilityPreview />
+      <PartnershipBand />
+    </>
   )
 }

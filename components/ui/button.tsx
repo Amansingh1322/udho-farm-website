@@ -1,56 +1,93 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
+import Link from "next/link"
+import type { ComponentPropsWithoutRef, ReactNode } from "react"
+import { ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
+type Variant = "primary" | "secondary" | "gold" | "ghost-light" | "text"
+type Size = "md" | "lg"
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+const base =
+  "group/button inline-flex items-center justify-center gap-2.5 rounded-xs font-medium tracking-[0.01em] whitespace-nowrap transition-[background-color,color,border-color,box-shadow] duration-300 ease-out-quart disabled:pointer-events-none disabled:opacity-60"
+
+const variants: Record<Variant, string> = {
+  primary: "bg-forest text-ivory hover:bg-forest-deep",
+  secondary: "border border-forest/25 text-forest hover:border-forest hover:bg-forest hover:text-ivory",
+  gold: "bg-gold text-forest-deep hover:bg-gold-soft",
+  "ghost-light": "border border-ivory/40 text-ivory hover:border-ivory hover:bg-ivory hover:text-forest",
+  text: "px-0! py-0! text-forest underline decoration-forest/30 underline-offset-[6px] hover:decoration-forest",
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
+const sizes: Record<Size, string> = {
+  md: "h-11 px-5 text-sm",
+  lg: "h-13 px-7 text-[0.9375rem]",
+}
+
+type CommonProps = {
+  variant?: Variant
+  size?: Size
+  /** Show a trailing arrow that nudges on hover. */
+  arrow?: boolean
+  icon?: ReactNode
+  className?: string
+  children: ReactNode
+}
+
+export function buttonClasses({ variant = "primary", size = "md", className }: { variant?: Variant; size?: Size; className?: string } = {}) {
+  return cn(base, variants[variant], variant === "text" ? "h-auto" : sizes[size], className)
+}
+
+function Content({ icon, arrow, children }: Pick<CommonProps, "icon" | "arrow" | "children">) {
+  return (
+    <>
+      {icon}
+      <span>{children}</span>
+      {arrow ? (
+        <ArrowUpRight
+          aria-hidden
+          className="size-4 transition-transform duration-300 ease-out-quart group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
+        />
+      ) : null}
+    </>
+  )
+}
+
+type ButtonLinkProps = CommonProps & Omit<ComponentPropsWithoutRef<typeof Link>, "className" | "children"> & { external?: boolean }
+
+export function ButtonLink({ variant, size, arrow, icon, className, children, external, href, ...props }: ButtonLinkProps) {
+  const classes = buttonClasses({ variant, size, className })
+  if (external || typeof href === "string" && /^(https?:|tel:|mailto:)/.test(href)) {
+    const isWeb = typeof href === "string" && href.startsWith("http")
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
+      <a
+        href={String(href)}
+        className={classes}
+        {...(isWeb ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(props as ComponentPropsWithoutRef<"a">)}
+      >
+        <Content icon={icon} arrow={arrow}>
+          {children}
+        </Content>
+      </a>
     )
   }
-)
-Button.displayName = "Button"
+  return (
+    <Link href={href} className={classes} {...props}>
+      <Content icon={icon} arrow={arrow}>
+        {children}
+      </Content>
+    </Link>
+  )
+}
 
-export { Button, buttonVariants }
+type ButtonProps = CommonProps & Omit<ComponentPropsWithoutRef<"button">, "className" | "children">
+
+export function Button({ variant, size, arrow, icon, className, children, type = "button", ...props }: ButtonProps) {
+  return (
+    <button type={type} className={buttonClasses({ variant, size, className })} {...props}>
+      <Content icon={icon} arrow={arrow}>
+        {children}
+      </Content>
+    </button>
+  )
+}

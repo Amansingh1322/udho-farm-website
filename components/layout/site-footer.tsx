@@ -119,8 +119,14 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-line-dark">
-        <div className="container-page flex flex-col gap-4 py-6 text-[0.8125rem] text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page flex flex-col gap-4 py-6 text-[0.8125rem] text-ivory/60 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8">
           <p>© {year} {site.legalName}. All rights reserved.</p>
+          <p className="sm:order-last lg:order-none">
+            Developed and managed by{" "}
+            <a href="https://vedaspring.com" target="_blank" rel="noopener" className="link-underline text-ivory/80 hover:text-gold-soft">
+              VedaSpring.com
+            </a>
+          </p>
           <ul className="flex gap-6">
             {footerNavigation.legal.map((item) => (
               <li key={item.href}>
